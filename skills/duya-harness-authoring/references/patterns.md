@@ -81,7 +81,7 @@ Each tool's idempotency scope should include the turn/step identity (`${actorId}
 
 Approval is a **grant policy**, not a tool flag. If `/fs` or `/process` is granted with policy `ask` (explicitly in the manifest or by Host default for non-`/fs` resources), the Kernel raises a trap on the mutation:
 
-- **Default (`onTrap: "wait"`)**: `await kernel.invoke(..., { sideEffect: true, idempotencyKey })` suspends until a client approves/denies. On approve the call completes; on deny it throws `TRAP_DENIED`. This is enough for a process that stays alive while waiting. The TUI exposes `/approve` and `/deny`; Desktop generic workbench shows Approve/Deny buttons for pending traps.
+- **Default (`onTrap: "wait"`)**: `await kernel.invoke(..., { sideEffect: true, idempotencyKey })` suspends until a client approves/denies. On approve the call completes; on deny it throws `TRAP_DENIED`. This is enough for a process that stays alive while waiting. The TUI exposes `/approve` and `/deny`.
 - **Durable (`onTrap: "return_pending"`)**: `invoke` resolves `{ effect_status: "trap_pending", trap_id }`. Do not retry or create a new trap. Persist enough state to resume:
 
 ```ts

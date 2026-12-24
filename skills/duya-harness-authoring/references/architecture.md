@@ -44,7 +44,7 @@ The Harness is an ordinary local process. It has no API keys, database paths, or
 
 ## Loading and discovery chain (current source)
 
-Order of discovery used by CLI distribution and Desktop local harness sync:
+Typical discovery order for the CLI distribution; this does not describe a packaged Desktop local installer:
 
 1. Bundled plugins (`<cliRoot>/bundled-plugins`, or `DUYA_BUNDLED_PLUGINS_DIR`), already trusted.
 2. User plugins under `<dataDir>/plugins/` (one directory per plugin; `@scope/name` nested layouts also recognized).
@@ -68,7 +68,7 @@ Active plugins form a `ClientActivationPlan` for the target client (`tui`, `desk
 - Contract slots add `/actors:spawn` (scoped to allowed harness templates), plus supervision grants (`/actors:list`, `/actors/*: send,wait,cancel,kill,read_entries`) when a spawn grant exists.
 - The manifest cannot force `allow` against Host policy; it can only request/narrow. The user or Host remains the authority.
 
-Desktop's generic Harness workbench currently creates sessions with `grants: []` and sends `{text, prompt}`; it is suitable for grant-free or self-contained protocols, while model/filesystem capability flows should use the CLI/TUI path.
+Published Desktop v0.1.0-preview.1 does not expose the generic third-party Harness installation and launch flow. Use the standalone CLI/TUI flow above. A CLI grant policy does not carry over to a different Host.
 
 ## Durable storage expectations
 

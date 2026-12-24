@@ -152,8 +152,8 @@ process.stdout.write(
     "  npm install",
     "  npm run typecheck",
     "  npm run build",
-    "  duya plugin install-local ./artifact --trust",
-    `  duya tui --harness ${harness} --cwd /path/to/workspace`,
+    "  See README.md for the standalone CLI wrapper and explicit trust step.",
+    `  duya_cli tui --harness ${harness} --cwd /path/to/scratch-workspace`,
     "",
   ].join("\n"),
 );

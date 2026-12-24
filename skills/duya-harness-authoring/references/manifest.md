@@ -117,7 +117,7 @@ Omit sections you do not use. The template is the minimal valid version.
 | Field | Rules and effect |
 | --- | --- |
 | `name` | Required. Default harness template name if `harnessName` is absent. Also identifies the agent in UI/metadata. |
-| `harnessName` | Registered Kernel harness name used by `--harness <name>`, `agent.requires` consumers, and dependency `harnesses` matching. Defaults to `agent.name` for CLI registration, but Desktop's plugin-to-workbench mapping reads `agent.harnessName` directly — always set it (the template sets both to the same value). |
+| `harnessName` | Registered Kernel harness name used by `--harness <name>`, `agent.requires` consumers, and dependency `harnesses` matching. Defaults to `agent.name` for CLI registration; set it explicitly to keep the template and tooling identity stable. |
 | `version` | Required string; the Agent's own version. |
 | `description` | Optional. |
 | `trustTier` | `in-process-trusted` (standard for executable local Harnesses), `kernel-provider`, `sandbox-iframe`, `declarative`. Only `in-process-trusted` and `kernel-provider` can register spawnable templates; local install additionally requires one of these (or a provided harness contract with one). Use `in-process-trusted` for artifact installs. |
@@ -126,7 +126,7 @@ Omit sections you do not use. The template is the minimal valid version.
 | `entrypoint.optionalArgs` | Map of named argument groups (`"mcpInstall": ["--enable-mcp-install"]`) appended only when the Host enables that feature group. Unknown group names are ignored by hosts that don't use them. |
 | `protocol.id` | Non-empty protocol identifier (e.g. `local.myagent/v1`). Stored in session metadata and used by clients/extensions to choose a projection/renderer. Keep it stable. |
 | `protocol.traits` | Optional composable trait ids. Include `duya.conversation/v1` for conversation semantics, `duya.artifacts/v1` for artifacts, `duya.interaction/v1` for widgets/interactions. Traits are recorded in actor metadata and resolved by client registries. |
-| `client` | Optional trusted in-process module (`entry`, `trustTier: "in-process-trusted"`) exporting `presentation` and `codec`. Required for host-side session projection and for `duya run --print/--json`; TUI and Desktop generic workbench work without it. |
+| `client` | Optional trusted in-process module (`entry`, `trustTier: "in-process-trusted"`) exporting `presentation` and `codec`. Required for host-side session projection and for `duya run --print/--json`; TUI supports a raw fallback without it. |
 | `assets.skillsDir` | Plugin-relative skills directory (same role as root `assets`). |
 | `usesLocalSkills` | `true` opts the agent into Host-managed personal skill mounts where supported. |
 | `requires.models` | Array of profile ids or `["*"]`. CLI turns this into `/models/<id>` or `/models/*` grants with actions `["*"]` and policy `allow`. |
@@ -147,7 +147,7 @@ A manifest declaration is a request, not a grant. The Host decides actual grants
 | Field | Effect |
 | --- | --- |
 | `tui` | `{ entry, trustTier? }` loaded by the CLI TUI for target `tui`. Must export a TUI extension (`default`, `extension`, or `createExtension()` returning `{ name, register(api) }`). `trustTier` must be `in-process-trusted` for code execution in the CLI process. This is where composer input for a custom protocol id lives. |
-| `ui` | Desktop/Web UI module contribution: `{ entry, icon?, assets?, scopes?, targets?, trustTier?, settingsOnly? }`. Trusted in-process UI needs bundled browser build support; sandbox-iframe UI is isolated and receives only host-bridged scopes (`session:own`, `agent:run`, `workspace:read`). Do not depend on `contributes.ui` for a locally installed Harness; omit it and rely on the generic workbench. |
+| `ui` | Desktop/Web UI module contribution: `{ entry, icon?, assets?, scopes?, targets?, trustTier?, settingsOnly? }`. Trusted in-process UI needs bundled browser build support; sandbox-iframe UI is isolated and receives only host-bridged scopes (`session:own`, `agent:run`, `workspace:read`). Do not depend on `contributes.ui` for this CLI-only artifact; published Desktop v0.1.0-preview.1 has no generic local-Harness workbench. |
 | `workerHarnesses` | Private child templates `{ name, entry: "./..." }` (max 32). Registered only when the plugin is active and its agent trust tier is template-allowlisted; names cannot collide with other active templates. Spawn rights still require contract authority/grants. |
 | `agentCommands` | Slash commands surfaced by the host composer for the agent's protocol: `{ name, description, argument?, required?, choices?, aliases?, clientAction? }` max 32. `clientAction` must reference a Host-implemented action id; plugins cannot ship handlers. |
 | `themes` | `{ id, label?, tokens }` declarative theme files. |

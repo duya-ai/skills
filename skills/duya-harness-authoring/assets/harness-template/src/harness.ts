@@ -93,7 +93,7 @@ function historyFromEntries(entries: readonly StateEntryRecord[]): ModelMessage[
 
 /**
  * Accepts our `duya.conversation/v1` payloads and the `{ text, prompt }` shape
- * sent by the Desktop/Web generic Harness workbench.
+ * possibly sent by another compatible client; this is not Desktop installation support.
  */
 function parseIncoming(payload: unknown): { content: ContentBlock[]; isSteer: boolean } | null {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;

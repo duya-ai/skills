@@ -113,14 +113,16 @@ Other TUI APIs available from `api` (all optional): `registerRenderer` (entry/to
 
 TUI launch: `duya tui --harness <harnessName> --cwd <workspace>` creates a fresh session using the manifest protocol/traits and derived grants. The TUI loads the plugin's `contributes.tui` module only if the plugin is active, trusted, and its entry is inside the plugin directory.
 
-## Desktop / Web integration
+## Desktop / Web boundary
 
-- If a plugin has no UI view (the usual case for an npm-installed or local third-party Harness), Desktop/Web opens `GenericHarnessWorkbench` for it. It lists sessions whose `harnessName` matches, and creates new sessions with `harnessSpec: { type: "template", name: harnessName }`, `protocol`, an optional chosen workspace environment, and **`grants: []`**.
-- Messages from the generic compositor are sent as `{ text: prompt, prompt }`. Your `parseIncoming` must accept this shape in addition to `{kind:"user_msg", content}`. The template does.
-- Generic rendering (`projectGenericEntries`): role is inferred from `data.role` (`user|human`, `assistant|agent|model`, `system`) or from the entry `kind` (`conversation.user_msg` → user; `conversation.assistant_turn` → assistant; `common.system_note` → system; otherwise event). Text is extracted from `text | content | message | reply | output | echo` up to depth 2; arrays join `.text` / `.content` values. Use `conversation.*` entries or a simple `{ role, text }` entry to render cleanly.
-- Pending traps for the active session are shown with **Approve / Deny** buttons calling `session.approveTrap(trap_id)` / `denyTrap(trap_id)`. Cancel and session creation are available; there is no generic `/model` picker or steer UI.
-- Because grants are empty in the current generic workbench, model calls fail with `CAPABILITY_DENIED` (or the template reports no model profile) there. To exercise model/filesystem capabilities, use the CLI/TUI path or a bundled UI contribution with host-approved session creation. State this plainly when a user asks why Desktop cannot reach the model.
-- `contributes.ui` supports trusted in-process UI (bundled browser build required) and sandbox-iframe views (isolated, limited host bridge methods `session.create/list/get/entries`, `agent.run/cancel`, `workspace.list/read`; session grants still come only from host approval). A locally installed artifact should not rely on a trusted in-process UI module.
+The published Desktop v0.1.0-preview.1 does not offer a generic workbench or
+local execution path for third-party Harness artifacts. A client may use
+different payload shapes (the sample parser also accepts a simple text/prompt
+object), but accepting such a payload is not evidence of UI integration. A UI
+contribution is a separate Host-controlled surface; permissions and access to
+the app's own sessions must be explicitly provided by a supported Host.
+Use standalone macOS/Linux CLI/TUI for this template and do not assume a
+Desktop or Web UI contribution can be installed from its local artifact.
 
 ## `duya.interaction/v1` (optional)
 
@@ -139,6 +141,5 @@ Persistent interactions use entry kind `interaction.requested` with `{ kind, id,
 | `duya tui --harness` | No (raw fallback works; `contributes.tui` supplies composer input) | Your extension's `encode()` output | Host-derived from manifest |
 | `duya session new --harness` + external client | No (client protocol decides) | You/client send `{kind:"user_msg", content}` | Host-derived |
 | `duya run --prompt --harness` / `--json` | **Yes** — CLI lookup uses `dist.agentClients.get(protocol)` and fails without a codec | `codec.encodeInput(text)` | Host-derived |
-| Desktop/Web generic workbench | No | `{ text, prompt }` | Empty array in current source |
 
 An `agent.client` module (`agent.client.entry`, trusted) must export `presentation` (a `SessionPresentation` with `initialize`/`reduce` over `ProjectionAction` → `SessionProjection`) and `codec` (`{ encodeInput, turnCompletion, submittedTurn }`). The host loads it via the integrity-checked trusted module loader and keys it by `agent.protocol.id`; it must not be imported by the Harness process. Reusing the host projection reducer requires the internal `@duya/client` package (not published); a codec-only projection is nontrivial, so only add `agent.client` when `duya run` support is actually required. For an existing internal agent, copy the pattern from `agents/coding/src/presentation/client.ts`.

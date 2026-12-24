@@ -4,13 +4,21 @@ A Duya Kernel Harness built with the public `@duya-ai/harness-sdk`.
 
 ## Build and load
 
+Use the separate Duya CLI/TUI archive on a supported platform, with an isolated
+test data directory and explicit approval before trusting a package. The
+published v0.1.0-preview.1 Desktop GUI does not import external Harness
+artifacts. If on that release, follow the [version-specific wrapper](https://github.com/duya-ai/skills/blob/main/skills/duya-harness-authoring/references/packaging-and-verification.md)
+rather than assuming the Desktop launcher on PATH is the CLI. The following
+commands use that explicit wrapper.
+
+
 ```sh
 npm install
 npm run typecheck
 npm run build
-duya plugin install-local ./artifact --trust
-duya agent list
-duya tui --harness __HARNESS_NAME__ --cwd /path/to/workspace
+duya_cli plugin install-local ./artifact --trust
+duya_cli agent list
+duya_cli tui --harness __HARNESS_NAME__ --cwd /path/to/workspace
 ```
 
 `artifact/` is the only directory to install: it contains the bundled
@@ -23,7 +31,7 @@ dependencies and no `node_modules`.
 | --- | --- |
 | `duya-plugin.json` | Plugin id, Harness name, protocol, traits, requested grants, TUI contribution |
 | `src/harness.ts` | Durable actor loop: bootstrap, receive, model call, commit, park |
-| `src/tui.ts` | Composer encoding for `duya tui --harness __HARNESS_NAME__` |
+| `src/tui.ts` | Composer encoding for `duya_cli tui --harness __HARNESS_NAME__` |
 | `src/constants.ts` | Protocol id and trait list shared by the Harness and TUI module |
 | `scripts/build.mjs` | Bundles entries into `artifact/` and validates the result |
 

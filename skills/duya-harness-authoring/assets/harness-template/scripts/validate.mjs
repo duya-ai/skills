@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Validates an unpacked Harness artifact against the constraints the Duya CLI
- * and Desktop enforce before trusting a local Harness. No npm dependencies, so
+ * enforces before trusting a local Harness. No npm dependencies, so
  * it also runs inside a freshly scaffolded project before `npm install`.
  *
  * Usage: node scripts/validate.mjs [artifact-dir]

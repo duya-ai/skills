@@ -1,6 +1,6 @@
 ---
 name: duya-harness-authoring
-description: Author, package, install, and debug standalone Duya Kernel Harnesses (Agent plugins) outside the duya repository with the public @duya-ai SDKs. Use when asked to create a new custom Duya Agent/Harness (such as a coding agent, coordinator, or domain assistant), scaffold a my-agent project, wire the durable actor loop and model/tool capabilities, add TUI/Desktop support, validate a Harness artifact, or load it into an installed Duya CLI or Desktop.
+description: Author, package, install, and debug standalone Duya Kernel Harnesses (Agent plugins) outside the duya repository with the public @duya-ai SDKs. Use when asked to create a new custom Duya Agent/Harness (such as a coding agent, coordinator, or domain assistant), scaffold a my-agent project, wire the durable actor loop and model/tool capabilities, add TUI support, validate a Harness artifact, or load it into a standalone Duya CLI.
 license: MIT
 metadata:
   agent_created: "true"
@@ -8,7 +8,17 @@ metadata:
 
 # Duya Harness Authoring
 
-Build a Harness as an external Node.js project, bundle it into a self-contained artifact directory, and install that artifact into the user's running Duya (CLI/TUI or Desktop). Never copy Agent code into the duya repository; depend only on published packages (`@duya-ai/harness-sdk`, `@duya-ai/protocol`) and bundle them into the artifact.
+Build a Harness as an external Node.js project, bundle it into a self-contained artifact directory, and install that artifact through a supported standalone CLI/TUI release. Never copy Agent code into the duya repository; depend only on published packages (`@duya-ai/harness-sdk`, `@duya-ai/protocol`) and bundle them into the artifact.
+
+## Published preview boundary
+
+Duya Desktop v0.1.0-preview.1 Coding can read this Skill from a local skills folder,
+but Desktop cannot import or launch an arbitrary self-authored Harness artifact.
+Download the separate supported macOS/Linux CLI archive and verify its checksum; a
+Desktop command named duya may open the GUI. The Windows preview cannot run the
+Kernel. See the [release-specific CLI instructions](references/packaging-and-verification.md)
+and use a fresh test profile. A separate profile is not a sandbox; approve trusted
+Node code explicitly and use a separate VM/container for stronger host isolation.
 
 ## What a Harness is
 
@@ -48,7 +58,7 @@ Follow the template in `references/harness-sdk.md`:
 
 1. `connectHarness()`; track `KILL` via `onSignal`; stop on `STALE_EPOCH` / `LEASE_EXPIRED`.
 2. `bootstrap()`; reconcile every `unresolved_effects` entry with `resolveEffect` instead of replaying blindly; rebuild state from `checkpoint`, `entries`, and `control_state`.
-3. Loop on `receive({ timeoutMs })`; `ack` every consumed message's exact `seq`; handle `{kind:"user_msg"|"steer", content}` and the Desktop shape `{text, prompt}`.
+3. Loop on `receive({ timeoutMs })`; `ack` every consumed message's exact `seq`; handle `{kind:"user_msg"|"steer", content}` and optionally compatible `{text, prompt}` messages from another client (not a Desktop installation claim).
 4. Call only granted resources with `idempotencyKey`; use `sideEffect: true` for external mutations and `false` for model generation.
 5. Commit `controlState`, appended entries, `headEntryId`, and exact `ackedSeqs` atomically; then `park()` to release CPU/RAM. Exit cleanly when `parked: true`.
 6. On cooperative `CANCEL`, abort the current call, `resetAbortSignal()`, commit a `common.system_note` with `reason:"cancelled"`, and stay alive. Never treat `CANCEL` as a crash.
@@ -66,20 +76,23 @@ npm run dev:harness -- --cmd node --arg <project>/artifact/harness.mjs --prompt 
 ```bash
 npm run build                       # writes artifact/ and validates it
 node scripts/validate.mjs ./artifact
-duya plugin install-local ./artifact --trust
-duya agent list                     # expect the harness name under Registered harnesses
-duya tui --harness <harness-name> --cwd /path/to/workspace
+# Use the duya_cli shell function in the release-specific reference, not the Desktop launcher.
+# Run the trusted-code step only after reviewing the artifact and receiving user approval.
+duya_cli plugin install-local ./artifact --trust
+duya_cli plugin enable <plugin-id>   # only if disabled or excluded by an allowlist
+duya_cli agent list                  # expect the harness name under Registered harnesses
+duya_cli tui --harness <harness-name> --cwd /path/to/scratch-workspace
 ```
 
 Install is local-only and requires `--trust`. The CLI copies the artifact into `<dataDir>/plugins/local-harness-<sha256(id)>` and records `<id>@sha256-...` in `<dataDir>/plugins.json`. `duya plugin disable <id>`, `enable <id>`, and `uninstall <id>` manage it. `DUYA_DATA_DIR` (default `~/.duya`) isolates tests; a separate client or a different data dir won't see the install.
 
-Desktop: Settings → Plugins → Agent Harness → install local Harness (choose the artifact directory), confirm trust, then open the Harness from the workbench switcher. Locally installed Harnesses without a bundled UI use the generic Harness workbench: it sends `{text, prompt}` and renders entries by role/kind. **Current source starts those sessions with `grants: []`**, so a model-calling Harness loaded only through the Desktop generic workbench gets no `/models` grant. Use the CLI/TUI path (`duya tui --harness ...`) when the Harness needs model or filesystem capabilities, and tell the user this limitation instead of claiming Desktop grants access.
+The above is a standalone CLI/TUI workflow. Desktop preview does not provide a local Harness installer or generic third-party Harness workbench. Do not infer registration, launch, or granted resources in Desktop just because the CLI installs the artifact into a data directory that Desktop can read.
 
 ### 5. Extend with tools, approvals, or child agents
 
 - Tools and approval traps: see `references/patterns.md#tools-and-approvals`.
 - Worker/child Harnesses and cross-Harness contracts (`actors.delegate`, `contracts.provides/consumes`): see `references/patterns.md#child-agents-and-contracts`.
-- Supporting `duya run --print/--json`: requires an `agent.client` module exporting `presentation` and `codec`; the template intentionally omits it. TUI and Desktop generic workbench do not need it. Details in `references/model-and-traits.md#host-projections-and-runnable-modes`.
+- Supporting `duya run --print/--json`: requires an `agent.client` module exporting `presentation` and `codec`; the template intentionally omits it. TUI does not need it. Details in `references/model-and-traits.md#host-projections-and-runnable-modes`.
 
 ## Pitfalls to check every time
 

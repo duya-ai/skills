@@ -10,6 +10,12 @@ Follow the [repository instructions](https://github.com/duya-ai/skills#use-one-s
 `duya-harness-authoring/`, or point your agent at [`SKILL.md`](SKILL.md) in this
 folder. Keep `assets/`, `references/`, and `scripts/` beside it.
 
+The published Duya Desktop v0.1.0-preview.1 Coding can read a personal Skill
+from ~/.agents/skills/duya-harness-authoring in a new session; it cannot install the generated external Harness into the Desktop. On macOS/Linux
+use the separately downloaded CLI archive, not the Desktop launcher; see the
+[release-specific wrapper](references/packaging-and-verification.md). Windows
+preview cannot run the Kernel.
+
 Then ask your agent:
 
 > 用 duya-harness-authoring 这个 skill，帮我创建一个 <做什么的> Harness，项目目录是 <dir>。
@@ -42,7 +48,7 @@ The skill was validated against `@duya-ai/harness-sdk@0.1.0` and Duya CLI `0.1.0
 
 ## Quick manual smoke test
 
-Run this from the folder containing this skill's `SKILL.md`. The Node command
+Set up the separate CLI wrapper as described above. Run from the folder containing this skill's `SKILL.md`. The Node command
 scaffolds into a fresh temporary project; the subsequent Duya commands install
 the generated Harness artifact, not this authoring skill.
 
@@ -51,9 +57,9 @@ project="$(mktemp -d)/my-harness"
 node scripts/scaffold.mjs "$project" --name "My Agent" --harness my-agent
 cd "$project"
 npm install && npm run typecheck && npm run build
-duya plugin install-local ./artifact --trust
-duya agent list
-duya tui --harness my-agent --cwd /path/to/workspace
+duya_cli plugin install-local ./artifact --trust
+duya_cli agent list
+duya_cli tui --harness my-agent --cwd /path/to/workspace
 ```
 
 ## Notes
