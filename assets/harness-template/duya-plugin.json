@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "__PLUGIN_ID__",
+  "version": "0.1.0",
+  "name": "__DISPLAY_NAME__",
+  "description": "__DESCRIPTION__",
+  "agent": {
+    "name": "__HARNESS_NAME__",
+    "harnessName": "__HARNESS_NAME__",
+    "version": "0.1.0",
+    "description": "__DESCRIPTION__",
+    "trustTier": "in-process-trusted",
+    "entrypoint": {
+      "program": "node",
+      "args": ["./harness.mjs"]
+    },
+    "protocol": {
+      "id": "__PROTOCOL_ID__",
+      "traits": ["duya.conversation/v1"]
+    },
+    "requires": {
+      "models": ["*"]
+    }
+  },
+  "contributes": {
+    "tui": {
+      "entry": "./tui.mjs",
+      "trustTier": "in-process-trusted"
+    }
+  }
+}
