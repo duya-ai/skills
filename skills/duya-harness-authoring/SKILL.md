@@ -1,7 +1,9 @@
 ---
 name: duya-harness-authoring
 description: Author, package, install, and debug standalone Duya Kernel Harnesses (Agent plugins) outside the duya repository with the public @duya-ai SDKs. Use when asked to create a new custom Duya Agent/Harness (such as a coding agent, coordinator, or domain assistant), scaffold a my-agent project, wire the durable actor loop and model/tool capabilities, add TUI/Desktop support, validate a Harness artifact, or load it into an installed Duya CLI or Desktop.
-agent_created: true
+license: MIT
+metadata:
+  agent_created: "true"
 ---
 
 # Duya Harness Authoring
@@ -29,7 +31,7 @@ node "<skill-dir>/scripts/scaffold.mjs" <target-dir> \
   --description "<one line>"
 ```
 
-The script resolves its template from its own location, so it does not depend on the current working directory. If the skill was cloned into an agent skills directory (for example `~/.workbuddy/skills/duya-harness-authoring` or `~/.claude/skills/duya-harness-authoring`), use that path as `<skill-dir>`.
+The script resolves its template from its own location, so it does not depend on the current working directory. If you copied the skill into your agent’s skills directory, use the copied folder as `<skill-dir>`. In a cloned repository, use `skills/duya-harness-authoring` within the clone.
 
 Defaults derive from the target directory (e.g. `my-agent` → id `local.myagent`, kebab-case harness name `my-agent`, protocol `<id>/v1`). The generated project has `src/harness.ts` (durable loop), `src/tui.ts` (TUI composer encoding), `duya-plugin.json`, and `scripts/{build,validate}.mjs`. Ask the user for the agent's purpose and required capabilities before editing; if a Harness project already exists, read its manifest and entry files before changing anything.
 
